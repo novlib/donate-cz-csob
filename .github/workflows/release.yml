@@ -16,6 +16,9 @@ concurrency:
 
 env:
   PLUGIN_SLUG: donate-cz-csob
+  # Releases are tested and signed with the core's main branch, which must
+  # be at least the oldest Donate CZ this add-on works with.
+  DCZ_CORE_MIN: '1.0.8'
 
 jobs:
   release:
@@ -33,8 +36,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: novlib/Donate-cz
+          ref: main
           path: Donate-cz
           persist-credentials: false
+      - name: Donate CZ core is new enough
+        working-directory: Donate-cz
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^ \* Version:[[:space:]]*//p' donate-cz.php | head -n 1)"
+          if [ -z "${version}" ] || [ "$(printf '%s\n%s\n' "${DCZ_CORE_MIN}" "${version}" | sort -V | head -n 1)" != "${DCZ_CORE_MIN}" ]; then
+            echo "::error::Donate CZ main is version '${version}', this add-on needs ${DCZ_CORE_MIN} or newer. Merge the core release into main first."
+            exit 1
+          fi
+          echo "Donate CZ main: ${version}"
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.3'

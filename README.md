@@ -37,6 +37,8 @@ php bin/i18n.php missing
 php bin/i18n.php compile
 ```
 
+CI (`ci.yml`) testuje add-on proti větvi `main` Donate CZ a nejdřív ověří, že jádro má aspoň verzi 1.0.8 (API pro add-ony bran). Před sloučením nového vydání jádra do `main` jde workflow spustit ručně (Actions → CI → Run workflow) s volbou `core-ref`, například s větví vydání jádra. Vydání (`release.yml`) se testuje a podepisuje vždy proti `main`.
+
 Vydání: zvyšte `Version:` v `donate-cz-csob.php` a `DCZ_CSOB_VERSION`, doplňte `CHANGELOG.md` a pushněte tag `vX.Y.Z`. Workflow `release.yml` balíček otestuje, sestaví, podepíše klíčem z prostředí `release` (tajemství `DCZ_SIGNING_SECRET_KEY`, stejné jako u Donate CZ) a vytvoří vydání se soubory `donate-cz-csob-X.Y.Z.zip`, `.zip.sha256` a `.zip.sig`.
 
 ## Licence
