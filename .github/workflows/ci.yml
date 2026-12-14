@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: phpcs, translations, PHPUnit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: addon
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: novlib/Donate-cz
+          path: Donate-cz
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install Donate CZ dev dependencies
+        working-directory: Donate-cz
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: phpcs
+        working-directory: addon
+        run: php ../Donate-cz/vendor/bin/phpcs
+      - name: Translations complete and .mo up to date
+        working-directory: addon
+        run: |
+          set -euo pipefail
+          php bin/i18n.php missing
+          cp languages/donate-cz-csob-cs_CZ.mo /tmp/committed.mo
+          php bin/i18n.php compile
+          cmp languages/donate-cz-csob-cs_CZ.mo /tmp/committed.mo
+      - name: PHPUnit
+        working-directory: addon
+        run: php ../Donate-cz/vendor/bin/phpunit

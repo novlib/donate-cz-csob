@@ -1,0 +1,96 @@
+name: Release
+
+# Builds, tests, signs (same Ed25519 key as Donate CZ) and publishes a
+# GitHub Release when a version tag vMAJOR.MINOR.PATCH is pushed.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PLUGIN_SLUG: donate-cz-csob
+
+jobs:
+  release:
+    name: Test, build, sign and publish
+    runs-on: ubuntu-latest
+    # Manual approval and the signing secret live in this environment.
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: addon
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: novlib/Donate-cz
+          path: Donate-cz
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: sodium, zip
+          coverage: none
+          tools: composer:v2
+      - name: Tag matches the plugin version
+        working-directory: addon
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^ \* Version: *//p' "${PLUGIN_SLUG}.php")"
+          if [[ "v${version}" != "${TAG}" ]]; then
+            echo "::error::Tag ${TAG} does not match the plugin version ${version}."
+            exit 1
+          fi
+          echo "VERSION=${version}" >> "${GITHUB_ENV}"
+      - name: Install Donate CZ dev dependencies
+        working-directory: Donate-cz
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Tests
+        working-directory: addon
+        run: |
+          set -euo pipefail
+          php ../Donate-cz/vendor/bin/phpcs
+          php ../Donate-cz/vendor/bin/phpunit
+      - name: Build ZIP and checksum
+        working-directory: addon
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          php bin/build-zip.php "dist/${PLUGIN_SLUG}-${VERSION}.zip"
+          cd dist
+          sha256sum "${PLUGIN_SLUG}-${VERSION}.zip" > "${PLUGIN_SLUG}-${VERSION}.zip.sha256"
+      - name: Sign package (Ed25519)
+        working-directory: addon
+        env:
+          DCZ_SIGNING_SECRET_KEY: ${{ secrets.DCZ_SIGNING_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${DCZ_SIGNING_SECRET_KEY}" ]]; then
+            echo "::error::DCZ_SIGNING_SECRET_KEY is not set in the 'release' environment; Donate CZ installs only signed add-ons."
+            exit 1
+          fi
+          php ../Donate-cz/bin/sign-release.php "dist/${PLUGIN_SLUG}-${VERSION}.zip"
+      - name: Verify the signature with the key built into Donate CZ
+        working-directory: addon
+        run: php ../Donate-cz/bin/verify-release.php "dist/${PLUGIN_SLUG}-${VERSION}.zip"
+      - name: Create GitHub Release
+        working-directory: addon
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          awk -v v="${VERSION}" 'index($0, "## [" v "]") == 1 { found = 1; next } found && /^## \[/ { exit } found { print }' CHANGELOG.md > dist/RELEASE_NOTES.md
+          gh release create "${TAG}" "dist/${PLUGIN_SLUG}-${VERSION}.zip" "dist/${PLUGIN_SLUG}-${VERSION}.zip.sha256" "dist/${PLUGIN_SLUG}-${VERSION}.zip.sig" \
+            --repo "${GITHUB_REPOSITORY}" --title "${TAG}" --notes-file dist/RELEASE_NOTES.md --verify-tag

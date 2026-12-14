@@ -1,0 +1,54 @@
+# Czech translation of Donate CZ – ČSOB.
+msgid ""
+msgstr ""
+"Project-Id-Version: donate-cz-csob\n"
+"Language: cs_CZ\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+msgid "Donate CZ – ČSOB needs the Donate CZ plugin, version 1.0.8 or newer. Install or update Donate CZ, otherwise the gateway does not work."
+msgstr ""
+
+msgid "Merchant ID (live)"
+msgstr "ID obchodníka (ostré)"
+
+msgid "Merchant ID (test)"
+msgstr "ID obchodníka (test)"
+
+msgid "Private key password (live)"
+msgstr "Heslo k soukromému klíči (ostré)"
+
+msgid "Private key password (test)"
+msgstr "Heslo k soukromému klíči (test)"
+
+msgid "The ID from the ČSOB merchant portal (keys generator)."
+msgstr "ID z obchodnického portálu ČSOB (generátor klíčů)."
+
+msgid "The private key generated in the ČSOB keys generator. The ČSOB public key is included in the plugin."
+msgstr "Soukromý klíč vygenerovaný v generátoru klíčů ČSOB. Veřejný klíč ČSOB je součástí pluginu."
+
+msgid "The refund amount is not valid."
+msgstr "Částka k vrácení není platná."
+
+msgid "Your private key (live)"
+msgstr "Váš soukromý klíč (ostrý)"
+
+msgid "Your private key (test)"
+msgstr "Váš soukromý klíč (test)"
+
+msgid "ČSOB has not settled this payment yet, so only the full amount can be returned now. Try a partial refund after the settlement (usually the next working day)."
+msgstr "ČSOB tuto platbu ještě nezúčtovala, proto teď lze vrátit jen celou částku. Částečné vrácení zkuste po zúčtování (obvykle další pracovní den)."
+
+msgid "ČSOB is not configured for the mode of this donation."
+msgstr "ČSOB není nastavená pro režim tohoto daru."
+
+msgid "ČSOB public key (comes with the plugin)"
+msgstr "Veřejný klíč ČSOB (součást pluginu)"
+
+msgid "ČSOB refused the refund (%s)."
+msgstr "ČSOB vrácení odmítla (%s)."
+
+msgid "Donate CZ – ČSOB needs the Donate CZ plugin, version 1.0.8 or newer. Install or update Donate CZ, otherwise the gateway does not work."
+msgstr "Donate CZ – ČSOB potřebuje plugin Donate CZ ve verzi 1.0.8 nebo novější. Nainstalujte nebo aktualizujte Donate CZ, jinak brána nefunguje."

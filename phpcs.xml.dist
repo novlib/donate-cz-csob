@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+<ruleset name="Donate CZ – ČSOB">
+	<description>WordPress-Extra, the same rules as Donate CZ.</description>
+
+	<file>.</file>
+
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/build/*</exclude-pattern>
+	<exclude-pattern>/dist/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="basepath" value="."/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="6.4"/>
+	<config name="testVersion" value="8.1-"/>
+
+	<rule ref="WordPress-Extra"/>
+	<rule ref="WordPress-Docs"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="donate-cz-csob"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="dcz_"/>
+				<element value="DonateCZ"/>
+			</property>
+		</properties>
+	</rule>
+	<!-- Exceptions copied from Donate CZ (see its phpcs.xml.dist for the reasons). -->
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>/bin/*</exclude-pattern>
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Security.EscapeOutput">
+		<exclude-pattern>/bin/*</exclude-pattern>
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.DiscouragedPHPFunctions">
+		<!-- base64_encode() is needed for Ed25519 keys and signatures in the release tooling. -->
+		<exclude-pattern>/bin/*</exclude-pattern>
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.DateTime.RestrictedFunctions">
+		<!-- CLI tools have no WordPress timezone; date() calls there are UTC by design. -->
+		<exclude-pattern>/bin/*</exclude-pattern>
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+
+	<!--
+	Exception: plugin classes use PSR-4 file names (includes/Core/Plugin.php for
+	DonateCZ\Core\Plugin) so that the small autoloader needs no name mapping
+	(spec 2.2 and 2.4). WordPress class-foo.php naming does not apply there.
+	-->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>/includes/*</exclude-pattern>
+	</rule>
+
+	<!--
+	Exception: doc comments use PHPStan types (list<string>, class-string<T>,
+	\Closure(): int). Squiz compares them literally with the native type hint
+	and reports false mismatches. PHPStan level 6 checks these types instead.
+	-->
+	<rule ref="Squiz.Commenting.FunctionComment.IncorrectTypeHint">
+		<severity>0</severity>
+	</rule>
+
+
+	<!--
+	Exception: exception messages in plugin code are internal diagnostics. They
+	go to the redacted log (Core\Logger) and are never rendered; every place
+	that shows a message to a user escapes it at output.
+	-->
+	<rule ref="WordPress.Security.EscapeOutput.ExceptionNotEscaped">
+		<exclude-pattern>/includes/*</exclude-pattern>
+	</rule>
+	<!--
+	Exception: test fixtures that look like secrets (sk_live_..., PEM headers)
+	are split with concatenation so that the repository secret scan
+	(RepositoryHygieneTest, gitleaks) stays strict without allow-lists.
+	-->
+	<rule ref="Generic.Strings.UnnecessaryStringConcat">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<!--
+	Exception: PHPUnit requires the class name to match the file name
+	(FooTest.php), which conflicts with the WordPress class-foo.php convention.
+	-->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting.FileComment.WrongStyle">
+		<!-- index.php guards use the WordPress core "// Silence is golden." form. -->
+		<exclude-pattern>*/index.php</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Commenting.DocComment.MissingShort">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting.FunctionComment.MissingParamTag">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting.FunctionComment.Missing">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting.ClassComment.Missing">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting.VariableComment.Missing">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+</ruleset>
